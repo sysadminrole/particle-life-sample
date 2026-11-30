@@ -30,7 +30,7 @@ public:
 private:
     static double wrapped_delta(double delta, double span);
     static double wrap(double value, double span);
-    double calculate_force_component(std::size_t particle_index, bool x_component) const;
+    void calculate_force(std::size_t particle_index, double& force_x, double& force_y) const;
     void calculate_velocities();
     void apply_velocities();
 
