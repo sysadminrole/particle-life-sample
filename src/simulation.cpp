@@ -118,25 +118,6 @@ Simulation::Simulation(std::size_t particle_count, std::uint32_t seed)
     }
 }
 
-double Simulation::wrapped_delta(double delta, double span) {
-    if (delta > span * 0.5) {
-        return delta - span;
-    }
-    if (delta < -span * 0.5) {
-        return delta + span;
-    }
-    return delta;
-}
-
-double Simulation::wrap(double value, double span) {
-    if (value >= span) {
-        value -= span;
-    } else if (value < 0.0) {
-        value += span;
-    }
-    return value;
-}
-
 void Simulation::step() {
     calculate_pairwise_forces(particles_, affinity_, next_vx_, next_vy_);
     limit_velocities(next_vx_, next_vy_);
