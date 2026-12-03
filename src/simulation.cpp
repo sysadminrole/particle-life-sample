@@ -17,6 +17,60 @@ constexpr double time_step = 0.42;
 constexpr double width = Simulation::width;
 constexpr double height = Simulation::height;
 
+void calculate_pairwise_forces(const std::vector<Particle>& particles,
+                               const double (&affinity)[Simulation::species_count][Simulation::species_count],
+                               std::vector<double>& next_vx, std::vector<double>& next_vy) {
+    for (std::size_t i = 0; i < particles.size(); ++i) {
+        const Particle& particle = particles[i];
+        double force_x = 0.0;
+        double force_y = 0.0;
+        for (std::size_t j = 0; j < particles.size(); ++j) {
+            if (i == j) {
+                continue;
+            }
+            const Particle& other = particles[j];
+            const double dx = Simulation::wrapped_delta(other.x - particle.x, width);
+            const double dy = Simulation::wrapped_delta(other.y - particle.y, height);
+            const double distance_sq = dx * dx + dy * dy;
+            if (distance_sq <= 1.0e-12 || distance_sq >= interaction_radius_sq) {
+                continue;
+            }
+            const double distance = std::sqrt(distance_sq);
+            const double strength = distance < repulsion_radius
+                                        ? distance / repulsion_radius - 1.0
+                                        : affinity[particle.species][other.species] *
+                                              (1.0 - std::abs(2.0 * distance / interaction_radius - 1.0));
+            const double scaled = force_scale * strength / distance;
+            force_x += dx * scaled;
+            force_y += dy * scaled;
+        }
+        next_vx[i] = (particle.vx + force_x) * damping;
+        next_vy[i] = (particle.vy + force_y) * damping;
+    }
+}
+
+void limit_velocities(std::vector<double>& velocities_x, std::vector<double>& velocities_y) {
+    for (std::size_t i = 0; i < velocities_x.size(); ++i) {
+        const double speed_sq = velocities_x[i] * velocities_x[i] + velocities_y[i] * velocities_y[i];
+        if (speed_sq > max_speed * max_speed) {
+            const double scale = max_speed / std::sqrt(speed_sq);
+            velocities_x[i] *= scale;
+            velocities_y[i] *= scale;
+        }
+    }
+}
+
+void integrate_positions(std::vector<Particle>& particles, const std::vector<double>& next_vx,
+                         const std::vector<double>& next_vy) {
+    for (std::size_t i = 0; i < particles.size(); ++i) {
+        Particle& particle = particles[i];
+        particle.vx = next_vx[i];
+        particle.vy = next_vy[i];
+        particle.x = Simulation::wrap(particle.x + particle.vx * time_step, width);
+        particle.y = Simulation::wrap(particle.y + particle.vy * time_step, height);
+    }
+}
+
 }  // namespace
 
 Simulation::Simulation(std::size_t particle_count, std::uint32_t seed)
