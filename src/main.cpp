@@ -91,6 +91,20 @@ void usage(const char* program) {
               << "  " << program << " stream [particles=3500] [frames=100000000]\n";
 }
 
+int run_benchmark(int argc, char** argv) {
+    const auto particles = argc > 2 ? parse_count(argv[2], "particles") : 2200;
+    const auto frames = argc > 3 ? parse_count(argv[3], "frames") : 30;
+    const std::string output = argc > 4 ? argv[4] : "artemis_results.json";
+    return benchmark(particles, frames, output);
+}
+
+int run_stream(int argc, char** argv) {
+    const auto particles = argc > 2 ? parse_count(argv[2], "particles") : 3500;
+    const auto frames = argc > 3 ? parse_count(argv[3], "frames") : 100000000;
+    stream(particles, frames);
+    return 0;
+}
+
 int dispatch(int argc, char** argv) {
     if (argc < 2) {
         usage(argv[0]);
@@ -99,16 +113,10 @@ int dispatch(int argc, char** argv) {
 
     const std::string mode = argv[1];
     if (mode == "benchmark") {
-        const auto particles = argc > 2 ? parse_count(argv[2], "particles") : 2200;
-        const auto frames = argc > 3 ? parse_count(argv[3], "frames") : 30;
-        const std::string output = argc > 4 ? argv[4] : "artemis_results.json";
-        return benchmark(particles, frames, output);
+        return run_benchmark(argc, argv);
     }
     if (mode == "stream") {
-        const auto particles = argc > 2 ? parse_count(argv[2], "particles") : 3500;
-        const auto frames = argc > 3 ? parse_count(argv[3], "frames") : 100000000;
-        stream(particles, frames);
-        return 0;
+        return run_stream(argc, argv);
     }
 
     usage(argv[0]);
