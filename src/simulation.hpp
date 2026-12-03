@@ -28,6 +28,8 @@ public:
     static constexpr std::size_t species_count = 5;
 
 private:
+    void calculate_velocities();
+    void integrate_positions();
     static double wrapped_delta(double delta, double span);
     static double wrap(double value, double span);
 
