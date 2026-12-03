@@ -85,8 +85,8 @@ void integrate_positions(std::vector<Particle>& particles, const std::vector<dou
         Particle& particle = particles[i];
         particle.vx = next_vx[i];
         particle.vy = next_vy[i];
-        particle.x = Simulation::wrap(particle.x + particle.vx * time_step, width);
-        particle.y = Simulation::wrap(particle.y + particle.vy * time_step, height);
+        particle.x = wrap(particle.x + particle.vx * time_step, width);
+        particle.y = wrap(particle.y + particle.vy * time_step, height);
     }
 }
 
