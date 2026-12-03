@@ -55,10 +55,13 @@ void calculate_pairwise_forces(const std::vector<Particle>& particles,
                 continue;
             }
             const double distance = std::sqrt(distance_sq);
-            const double strength = distance < repulsion_radius
-                                        ? distance / repulsion_radius - 1.0
-                                        : affinity[particle.species][other.species] *
-                                              (1.0 - std::abs(2.0 * distance / interaction_radius - 1.0));
+            double strength;
+            if (distance < repulsion_radius) {
+                strength = distance / repulsion_radius - 1.0;
+            } else {
+                const double envelope = 1.0 - std::abs(2.0 * distance / interaction_radius - 1.0);
+                strength = affinity[particle.species][other.species] * envelope;
+            }
             const double scaled = force_scale * strength / distance;
             force_x += dx * scaled;
             force_y += dy * scaled;
