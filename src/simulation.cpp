@@ -17,6 +17,25 @@ constexpr double time_step = 0.42;
 constexpr double width = Simulation::width;
 constexpr double height = Simulation::height;
 
+double wrapped_delta(double delta, double span) {
+    if (delta > span * 0.5) {
+        return delta - span;
+    }
+    if (delta < -span * 0.5) {
+        return delta + span;
+    }
+    return delta;
+}
+
+double wrap(double value, double span) {
+    if (value >= span) {
+        value -= span;
+    } else if (value < 0.0) {
+        value += span;
+    }
+    return value;
+}
+
 void calculate_pairwise_forces(const std::vector<Particle>& particles,
                                const double (&affinity)[Simulation::species_count][Simulation::species_count],
                                std::vector<double>& next_vx, std::vector<double>& next_vy) {
