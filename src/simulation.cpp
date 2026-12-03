@@ -48,8 +48,8 @@ void calculate_pairwise_forces(const std::vector<Particle>& particles,
                 continue;
             }
             const Particle& other = particles[j];
-            const double dx = Simulation::wrapped_delta(other.x - particle.x, width);
-            const double dy = Simulation::wrapped_delta(other.y - particle.y, height);
+            const double dx = wrapped_delta(other.x - particle.x, width);
+            const double dy = wrapped_delta(other.y - particle.y, height);
             const double distance_sq = dx * dx + dy * dy;
             if (distance_sq <= 1.0e-12 || distance_sq >= interaction_radius_sq) {
                 continue;
