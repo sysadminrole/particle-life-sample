@@ -1,3 +1,4 @@
+<!-- README -->
 # Particle Life
 
 Particle Life is a deterministic C++17 simulation with five interacting species in a toroidal world.
