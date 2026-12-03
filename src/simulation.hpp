@@ -28,9 +28,6 @@ public:
     static constexpr std::size_t species_count = 5;
 
 private:
-    static double wrapped_delta(double delta, double span);
-    static double wrap(double value, double span);
-
     std::vector<Particle> particles_;
     std::vector<double> next_vx_;
     std::vector<double> next_vy_;
