@@ -145,7 +145,7 @@ class WindowRenderer:
         self.root.mainloop()
 
 
-def main():
+def parse_args():
     project = Path(__file__).resolve().parents[1]
     parser = argparse.ArgumentParser(description="Render Particle Life in a Tk window")
     parser.add_argument("--binary", type=Path, default=project / "build" / "particle_life")
@@ -161,14 +161,21 @@ def main():
         parser.error("--duration must be positive")
     if not args.binary.is_file():
         parser.error(f"simulation binary not found: {args.binary}")
+    return args
 
-    WindowRenderer(
+
+def create_renderer(args):
+    return WindowRenderer(
         args.binary,
         args.particles,
         args.width,
         args.height,
         args.duration,
-    ).run()
+    )
+
+
+def main():
+    create_renderer(parse_args()).run()
 
 
 if __name__ == "__main__":
