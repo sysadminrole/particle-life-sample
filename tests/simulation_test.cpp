@@ -66,7 +66,7 @@ int main() {
         return 1;
     }
     const double result = first.checksum();
-    if (!checksum_matches(first, result)) {
+    if (!checksum_matches(result)) {
         return 1;
     }
     std::cout.precision(17);
