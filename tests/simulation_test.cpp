@@ -42,7 +42,7 @@ bool particles_match(const particle_life::Simulation& first, const particle_life
     return true;
 }
 
-bool checksum_matches(const particle_life::Simulation& simulation, double result) {
+bool checksum_matches(double result) {
     constexpr double expected_checksum = 610659.60219911579;
     if (std::isfinite(result) && close(result, expected_checksum, 1.0e-6)) {
         return true;
