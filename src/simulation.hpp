@@ -30,6 +30,9 @@ public:
 private:
     static double wrapped_delta(double delta, double span);
     static double wrap(double value, double span);
+    void accumulate_forces();
+    void limit_and_buffer_velocities();
+    void integrate_positions();
 
     std::vector<Particle> particles_;
     std::vector<double> next_vx_;
