@@ -73,8 +73,7 @@ void Simulation::step() {
 void Simulation::accumulate_forces() {
     for (std::size_t i = 0; i < particles_.size(); ++i) {
         const Particle& particle = particles_[i];
-        double force_x = 0.0;
-        double force_y = 0.0;
+        double force_x = 0.0, force_y = 0.0;
         for (std::size_t j = 0; j < particles_.size(); ++j) {
             if (i == j) continue;
             const Particle& other = particles_[j];
@@ -84,15 +83,13 @@ void Simulation::accumulate_forces() {
             if (distance_sq <= 1.0e-12 || distance_sq >= interaction_radius_sq) continue;
             const double distance = std::sqrt(distance_sq);
             const double strength = distance < repulsion_radius
-                ? distance / repulsion_radius - 1.0
-                : affinity_[particle.species][other.species] *
+                ? distance / repulsion_radius - 1.0 : affinity_[particle.species][other.species] *
                     (1.0 - std::abs(2.0 * distance / interaction_radius - 1.0));
             const double scaled = force_scale * strength / distance;
             force_x += dx * scaled;
             force_y += dy * scaled;
         }
-        next_vx_[i] = force_x;
-        next_vy_[i] = force_y;
+        next_vx_[i] = force_x; next_vy_[i] = force_y;
     }
 }
 
