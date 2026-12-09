@@ -39,6 +39,7 @@ private:
     void update_positions();
 
     std::vector<Particle> particles_;
+    std::mt19937 rng_;
     std::vector<double> next_vx_;
     std::vector<double> next_vy_;
     double affinity_[species_count][species_count]{};
