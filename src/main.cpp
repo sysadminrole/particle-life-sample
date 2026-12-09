@@ -38,8 +38,9 @@ void write_results(const std::string& output_path, double fps) {
 }
 
 void print_benchmark(std::size_t particle_count, std::size_t frame_count, double fps,
-                     const particle_life::Simulation& simulation, const std::string& output_path) {
-    const double frame_ms = 1000.0 / fps;
+                     double elapsed_seconds, const particle_life::Simulation& simulation,
+                     const std::string& output_path) {
+    const double frame_ms = elapsed_seconds * 1000.0 / static_cast<double>(frame_count);
     std::cout << std::fixed << std::setprecision(3)
               << "particles=" << particle_count << " frames=" << frame_count
               << " fps=" << fps << " frame_ms=" << frame_ms
