@@ -77,6 +77,12 @@ void Simulation::calculate_velocity(std::size_t index) {
     const Particle& particle = particles_[index];
     double force_x = 0.0;
     double force_y = 0.0;
+    accumulate_force(particle, index, force_x, force_y);
+    store_velocity(index, particle, force_x, force_y);
+}
+
+void Simulation::accumulate_force(const Particle& particle, std::size_t index,
+                                  double& force_x, double& force_y) const {
     for (std::size_t other_index = 0; other_index < particles_.size(); ++other_index) {
         if (other_index == index) {
             continue;
@@ -94,7 +100,6 @@ void Simulation::calculate_velocity(std::size_t index) {
         force_x += dx * scaled;
         force_y += dy * scaled;
     }
-    store_velocity(index, particle, force_x, force_y);
 }
 
 void Simulation::store_velocity(std::size_t index, const Particle& particle,
