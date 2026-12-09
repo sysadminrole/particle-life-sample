@@ -107,29 +107,39 @@ void usage(const char* program) {
 
 }  // namespace
 
-int main(int argc, char** argv) {
-    try {
-        if (argc < 2) {
-            usage(argv[0]);
-            return 2;
-        }
+int run_benchmark(int argc, char** argv) {
+    const auto particles = argc > 2 ? parse_count(argv[2], "particles") : 2200;
+    const auto frames = argc > 3 ? parse_count(argv[3], "frames") : 30;
+    const std::string output = argc > 4 ? argv[4] : "artemis_results.json";
+    return benchmark(particles, frames, output);
+}
 
-        const std::string mode = argv[1];
-        if (mode == "benchmark") {
-            const auto particles = argc > 2 ? parse_count(argv[2], "particles") : 2200;
-            const auto frames = argc > 3 ? parse_count(argv[3], "frames") : 30;
-            const std::string output = argc > 4 ? argv[4] : "artemis_results.json";
-            return benchmark(particles, frames, output);
-        }
-        if (mode == "stream") {
-            const auto particles = argc > 2 ? parse_count(argv[2], "particles") : 3500;
-            const auto frames = argc > 3 ? parse_count(argv[3], "frames") : 100000000;
-            stream(particles, frames);
-            return 0;
-        }
+int run_stream(int argc, char** argv) {
+    const auto particles = argc > 2 ? parse_count(argv[2], "particles") : 3500;
+    const auto frames = argc > 3 ? parse_count(argv[3], "frames") : 100000000;
+    stream(particles, frames);
+    return 0;
+}
 
+int run(int argc, char** argv) {
+    if (argc < 2) {
         usage(argv[0]);
         return 2;
+    }
+    const std::string mode = argv[1];
+    if (mode == "benchmark") {
+        return run_benchmark(argc, argv);
+    }
+    if (mode == "stream") {
+        return run_stream(argc, argv);
+    }
+    usage(argv[0]);
+    return 2;
+}
+
+int main(int argc, char** argv) {
+    try {
+        return run(argc, argv);
     } catch (const std::exception& error) {
         std::cerr << "error: " << error.what() << '\n';
         return 1;
