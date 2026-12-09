@@ -85,14 +85,20 @@ void Simulation::calculate_velocity(std::size_t index) {
         const double dx = wrapped_delta(other.x - particle.x, width);
         const double dy = wrapped_delta(other.y - particle.y, height);
         const double distance_sq = dx * dx + dy * dy;
-        if (distance_sq > 1.0e-12 && distance_sq < interaction_radius_sq) {
-            const double distance = std::sqrt(distance_sq);
-            const double strength = interaction_strength(distance, affinity_[particle.species][other.species]);
-            const double scaled = force_scale * strength / distance;
-            force_x += dx * scaled;
-            force_y += dy * scaled;
+        if (distance_sq <= 1.0e-12 || distance_sq >= interaction_radius_sq) {
+            continue;
         }
+        const double distance = std::sqrt(distance_sq);
+        const double strength = interaction_strength(distance, affinity_[particle.species][other.species]);
+        const double scaled = force_scale * strength / distance;
+        force_x += dx * scaled;
+        force_y += dy * scaled;
     }
+    store_velocity(index, particle, force_x, force_y);
+}
+
+void Simulation::store_velocity(std::size_t index, const Particle& particle,
+                                double force_x, double force_y) {
     double vx = (particle.vx + force_x) * damping;
     double vy = (particle.vy + force_y) * damping;
     const double speed_sq = vx * vx + vy * vy;
