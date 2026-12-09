@@ -34,8 +34,8 @@ private:
     void initialize_affinities(std::mt19937& rng);
     void initialize_particles(std::mt19937& rng);
     void calculate_velocity(std::size_t index);
-    void accumulate_force(const Particle& particle, std::size_t index,
-                          double& force_x, double& force_y) const;
+    void accumulate_force(const Particle& particle, std::size_t index, double& force_x,
+                          double& force_y) const;
     void store_velocity(std::size_t index, const Particle& particle,
                         double force_x, double force_y);
     void update_positions();
