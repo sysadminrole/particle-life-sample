@@ -67,10 +67,8 @@ double Simulation::wrap(double value, double span) {
     return value;
 }
 
-void Simulation::calculate_velocity(std::size_t index) {
-    const Particle& particle = particles_[index];
-    double force_x = 0.0;
-    double force_y = 0.0;
+void Simulation::accumulate_force(const Particle& particle, std::size_t index, double& force_x,
+                                  double& force_y) const {
     for (std::size_t other_index = 0; other_index < particles_.size(); ++other_index) {
         if (index == other_index) {
             continue;
@@ -91,6 +89,13 @@ void Simulation::calculate_velocity(std::size_t index) {
         force_x += dx * scaled;
         force_y += dy * scaled;
     }
+}
+
+void Simulation::calculate_velocity(std::size_t index) {
+    const Particle& particle = particles_[index];
+    double force_x = 0.0;
+    double force_y = 0.0;
+    accumulate_force(particle, index, force_x, force_y);
     double vx = (particle.vx + force_x) * damping;
     double vy = (particle.vy + force_y) * damping;
     const double speed_sq = vx * vx + vy * vy;
