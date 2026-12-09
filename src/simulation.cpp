@@ -20,28 +20,27 @@ constexpr double height = Simulation::height;
 }  // namespace
 
 Simulation::Simulation(std::size_t particle_count, std::uint32_t seed)
-    : particles_(particle_count), next_vx_(particle_count), next_vy_(particle_count) {
-    std::mt19937 rng(seed);
-    initialize_affinities(rng);
-    initialize_particles(rng);
+    : particles_(particle_count), next_vx_(particle_count), next_vy_(particle_count), rng_(seed) {
+    initialize_affinities();
+    initialize_particles();
 }
 
-void Simulation::initialize_affinities(std::mt19937& rng) {
+void Simulation::initialize_affinities() {
     std::uniform_real_distribution<double> affinity_dist(-1.0, 1.0);
     for (std::size_t source = 0; source < species_count; ++source) {
         for (std::size_t target = 0; target < species_count; ++target) {
-            affinity_[source][target] = affinity_dist(rng);
+            affinity_[source][target] = affinity_dist(rng_);
         }
         affinity_[source][source] = 0.45 + 0.08 * static_cast<double>(source);
     }
 }
 
-void Simulation::initialize_particles(std::mt19937& rng) {
+void Simulation::initialize_particles() {
     std::uniform_real_distribution<double> x_dist(0.0, width);
     std::uniform_real_distribution<double> y_dist(0.0, height);
     std::uniform_real_distribution<double> velocity_dist(-0.08, 0.08);
     for (std::size_t i = 0; i < particles_.size(); ++i) {
-        particles_[i] = {x_dist(rng), y_dist(rng), velocity_dist(rng), velocity_dist(rng),
+        particles_[i] = {x_dist(rng_), y_dist(rng_), velocity_dist(rng_), velocity_dist(rng_),
                          static_cast<std::uint8_t>(i % species_count)};
     }
 }
