@@ -63,11 +63,17 @@ class WindowRenderer:
         self.root.title("Particle Life")
         self.root.configure(bg="#080b16")
         self.root.protocol("WM_DELETE_WINDOW", self.close)
+        self.create_canvas()
+        self.create_status()
+
+    def create_canvas(self):
         self.canvas = tk.Canvas(
             self.root, width=self.width, height=self.height,
             bg="#080b16", highlightthickness=0,
         )
         self.canvas.pack()
+
+    def create_status(self):
         self.status = tk.Label(
             self.root, text="Preparing the particles...", bg="#080b16", fg="#d8f3ff",
             font=("TkFixedFont", 11), padx=10, pady=7,
