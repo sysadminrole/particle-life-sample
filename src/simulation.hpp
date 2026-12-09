@@ -2,6 +2,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <random>
 #include <vector>
 
 namespace particle_life {
@@ -30,6 +31,14 @@ public:
 private:
     static double wrapped_delta(double delta, double span);
     static double wrap(double value, double span);
+    void initialize_affinities(std::mt19937& rng);
+    void initialize_particles(std::mt19937& rng);
+    void calculate_velocity(std::size_t index);
+    void accumulate_force(const Particle& particle, std::size_t index, double& force_x,
+                          double& force_y) const;
+    void store_velocity(std::size_t index, const Particle& particle,
+                        double force_x, double force_y);
+    void update_positions();
 
     std::vector<Particle> particles_;
     std::vector<double> next_vx_;
