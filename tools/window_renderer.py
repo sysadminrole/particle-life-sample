@@ -31,6 +31,9 @@ class WindowRenderer:
         self.configure_state(width, height, duration)
         self.create_window()
         self.create_particles()
+        self.schedule_next_frame()
+
+    def schedule_next_frame(self):
         self.root.after(1, self.draw_next)
 
     def start_stream(self, binary, particles):
