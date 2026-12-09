@@ -30,6 +30,10 @@ public:
 private:
     static double wrapped_delta(double delta, double span);
     static double wrap(double value, double span);
+    void initialize_affinities(std::mt19937& rng);
+    void initialize_particles(std::mt19937& rng);
+    void calculate_velocity(std::size_t index);
+    void update_positions();
 
     std::vector<Particle> particles_;
     std::vector<double> next_vx_;
