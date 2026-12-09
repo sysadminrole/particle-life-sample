@@ -57,7 +57,7 @@ int benchmark(std::size_t particle_count, std::size_t frame_count, const std::st
     const double elapsed_seconds = std::chrono::duration<double>(end - start).count();
     const double fps = static_cast<double>(frame_count) / elapsed_seconds;
     write_results(output_path, fps);
-    print_benchmark(particle_count, frame_count, fps, simulation, output_path);
+    print_benchmark(particle_count, frame_count, fps, elapsed_seconds, simulation, output_path);
     return 0;
 }
 
