@@ -122,12 +122,8 @@ int run_stream(int argc, char** argv) {
 
 int run_mode(int argc, char** argv) {
     const std::string mode = argv[1];
-    if (mode == "benchmark") {
-        return run_benchmark(argc, argv);
-    }
-    if (mode == "stream") {
-        return run_stream(argc, argv);
-    }
+    if (mode == "benchmark") return run_benchmark(argc, argv);
+    if (mode == "stream") return run_stream(argc, argv);
     usage(argv[0]);
     return 2;
 }
