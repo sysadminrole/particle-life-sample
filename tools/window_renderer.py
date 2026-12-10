@@ -33,7 +33,8 @@ class WindowRenderer:
         self.create_items()
         self.root.after(1, self.draw_next)
 
-    def start_process(self, binary, particles):
+    @staticmethod
+    def start_process(binary, particles):
         process = subprocess.Popen(
             [str(binary), "stream", str(particles), "100000000"],
             stdout=subprocess.PIPE,
