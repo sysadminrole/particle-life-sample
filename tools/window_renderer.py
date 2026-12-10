@@ -26,93 +26,82 @@ def read_exact(stream, size):
 
 class WindowRenderer:
     def __init__(self, binary, particles, width, height, duration):
-        self.process = subprocess.Popen(
+        self.process = self.start_process(binary, particles)
+        try:
+            self.read_header()
+        except Exception:
+            self.reap_process()
+            raise
+        self.initialize_state(width, height, duration)
+        self.create_window()
+        self.create_particles()
+        self.root.after(1, self.draw_next)
+
+    @staticmethod
+    def start_process(binary, particles):
+        return subprocess.Popen(
             [str(binary), "stream", str(particles), "100000000"],
             stdout=subprocess.PIPE,
             stderr=subprocess.DEVNULL,
         )
-        assert self.process.stdout is not None
 
+    def read_header(self):
+        assert self.process.stdout is not None
         magic, self.count, self.world_width, self.world_height = HEADER.unpack(
             read_exact(self.process.stdout, HEADER.size)
         )
         if magic != b"SWAR":
             raise RuntimeError("unexpected simulation stream")
 
+    def reap_process(self):
+        if self.process.poll() is None:
+            self.process.terminate()
+            try:
+                self.process.wait(timeout=1)
+            except subprocess.TimeoutExpired:
+                self.process.kill()
+                self.process.wait()
+
+    def initialize_state(self, width, height, duration):
         self.frame_size = FRAME_NUMBER.size + self.count * PARTICLE.size
-        self.width = width
-        self.height = height
-        self.duration = duration
+        self.width, self.height, self.duration = width, height, duration
         self.started = None
         self.frames_drawn = 0
         self.closed = False
 
+    def create_window(self):
         self.root = tk.Tk()
         self.root.title("Particle Life")
         self.root.configure(bg="#080b16")
         self.root.protocol("WM_DELETE_WINDOW", self.close)
-
-        self.canvas = tk.Canvas(
-            self.root,
-            width=width,
-            height=height,
-            bg="#080b16",
-            highlightthickness=0,
-        )
+        self.canvas = tk.Canvas(self.root, width=self.width, height=self.height, bg="#080b16",
+                                highlightthickness=0)
         self.canvas.pack()
-
-        self.status = tk.Label(
-            self.root,
-            text="Preparing the particles...",
-            bg="#080b16",
-            fg="#d8f3ff",
-            font=("TkFixedFont", 11),
-            padx=10,
-            pady=7,
-        )
+        self.status = tk.Label(self.root, text="Preparing the particles...", bg="#080b16",
+                               fg="#d8f3ff", font=("TkFixedFont", 11), padx=10, pady=7)
         self.status.pack(fill="x")
 
-        radius = 2.4
+    def create_particles(self):
+        self.radius = 2.4
+        radius = self.radius
         self.items = [
-            self.canvas.create_oval(
-                -radius,
-                -radius,
-                radius,
-                radius,
-                fill=PALETTE[index % len(PALETTE)],
-                outline="",
-            )
+            self.canvas.create_oval(-radius, -radius, radius, radius,
+                                    fill=PALETTE[index % len(PALETTE)], outline="")
             for index in range(self.count)
         ]
-        self.radius = radius
-        self.root.after(1, self.draw_next)
 
-    def draw_next(self):
-        try:
-            frame = read_exact(self.process.stdout, self.frame_size)
-        except EOFError:
-            self.close()
-            return
-
-        frame_number = FRAME_NUMBER.unpack_from(frame, 0)[0]
+    def update_particle_positions(self, frame):
         offset = FRAME_NUMBER.size
-        scale_x = self.width / self.world_width
-        scale_y = self.height / self.world_height
-
+        scale_x, scale_y = self.width / self.world_width, self.height / self.world_height
         for item in self.items:
             x, y, _species = PARTICLE.unpack_from(frame, offset)
             offset += PARTICLE.size
-            screen_x = x * scale_x
-            screen_y = y * scale_y
+            screen_x, screen_y = x * scale_x, y * scale_y
             radius = self.radius
-            self.canvas.coords(
-                item,
-                screen_x - radius,
-                screen_y - radius,
-                screen_x + radius,
-                screen_y + radius,
-            )
+            self.canvas.coords(item, screen_x - radius, screen_y - radius,
+                               screen_x + radius, screen_y + radius)
 
+    def update_status(self, frame_number):
         self.frames_drawn += 1
         now = time.perf_counter()
         if self.started is None:
@@ -121,12 +110,20 @@ class WindowRenderer:
         elapsed = now - self.started
         display_fps = self.frames_drawn / elapsed if elapsed else 0.0
         remaining = max(0.0, self.duration - elapsed)
-        self.status.configure(
-            text=(
-                f"frame {frame_number:7d}    particles {self.count:5d}    "
-                f"display {display_fps:5.1f} fps    {remaining:4.1f}s remaining"
-            )
-        )
+        self.status.configure(text=(
+            f"frame {frame_number:7d}    particles {self.count:5d}    "
+            f"display {display_fps:5.1f} fps    {remaining:4.1f}s remaining"
+        ))
+
+    def draw_next(self):
+        try:
+            frame = read_exact(self.process.stdout, self.frame_size)
+        except EOFError:
+            self.close()
+            return
+        frame_number = FRAME_NUMBER.unpack_from(frame, 0)[0]
+        self.update_particle_positions(frame)
+        self.update_status(frame_number)
         self.root.after(1, self.draw_next)
 
     def close(self):
