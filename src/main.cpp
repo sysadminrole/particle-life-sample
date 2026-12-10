@@ -91,7 +91,8 @@ void write_stream_frame(const particle_life::Simulation& simulation, std::uint64
 void stream(std::size_t particle_count, std::size_t frame_count) {
     particle_life::Simulation simulation(particle_count, 20260724);
     write_stream_header(particle_count);
-    step_simulation(simulation, 25);
+    constexpr std::size_t settling_steps = 25;
+    step_simulation(simulation, settling_steps);
     for (std::uint64_t frame = 0; frame < frame_count; ++frame) {
         simulation.step();
         write_stream_frame(simulation, frame);
