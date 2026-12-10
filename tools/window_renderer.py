@@ -27,7 +27,11 @@ def read_exact(stream, size):
 class WindowRenderer:
     def __init__(self, binary, particles, width, height, duration):
         self.process = self.start_process(binary, particles)
-        self.read_header()
+        try:
+            self.read_header()
+        except Exception:
+            self.reap_process()
+            raise
         self.initialize_state(width, height, duration)
         self.create_window()
         self.create_particles()
