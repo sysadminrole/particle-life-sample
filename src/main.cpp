@@ -54,7 +54,8 @@ void report_benchmark(std::size_t particle_count, std::size_t frame_count, doubl
 
 int benchmark(std::size_t particle_count, std::size_t frame_count, const std::string& output_path) {
     particle_life::Simulation simulation(particle_count, 20260724);
-    step_simulation(simulation, 5);
+    constexpr std::size_t warmup_frames = 5;
+    step_simulation(simulation, warmup_frames);
     const double elapsed_seconds = measure_simulation(simulation, frame_count);
     const double fps = static_cast<double>(frame_count) / elapsed_seconds;
     const double frame_ms = elapsed_seconds * 1000.0 / static_cast<double>(frame_count);
