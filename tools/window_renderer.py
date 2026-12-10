@@ -28,6 +28,9 @@ class WindowRenderer:
     def __init__(self, binary, particles, width, height, duration):
         self.process = self.start_process(binary, particles)
         self.read_header()
+        self.initialize_display(width, height, duration)
+
+    def initialize_display(self, width, height, duration):
         self.initialize_state(width, height, duration)
         self.create_window()
         self.create_items()
