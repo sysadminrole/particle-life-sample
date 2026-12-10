@@ -53,6 +53,15 @@ class WindowRenderer:
         if magic != b"SWAR":
             raise RuntimeError("unexpected simulation stream")
 
+    def reap_process(self):
+        if self.process.poll() is None:
+            self.process.terminate()
+            try:
+                self.process.wait(timeout=1)
+            except subprocess.TimeoutExpired:
+                self.process.kill()
+                self.process.wait()
+
     def initialize_state(self, width, height, duration):
         self.frame_size = FRAME_NUMBER.size + self.count * PARTICLE.size
         self.width, self.height, self.duration = width, height, duration
