@@ -35,6 +35,11 @@ private:
     void init_affinity(std::mt19937& rng);
     void init_particles(std::mt19937& rng);
     void accumulate_forces(std::size_t i);
+    double pair_strength(double distance, std::uint8_t source, std::uint8_t target) const;
+    void apply_pair_force(const Particle& a, const Particle& b, double& force_x,
+                          double& force_y);
+    void finalize_velocity(std::size_t i, const Particle& particle, double force_x,
+                           double force_y);
     void integrate_positions();
 
     std::vector<Particle> particles_;
