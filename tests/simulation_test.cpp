@@ -11,16 +11,7 @@ bool close(double left, double right, double tolerance = 1.0e-12) {
 
 }  // namespace
 
-int verify_particles(const particle_life::Simulation& first,
-                     const particle_life::Simulation& second);
-
-int run_simulation(particle_life::Simulation& first, particle_life::Simulation& second) {
-    for (int step = 0; step < 20; ++step) {
-        first.step();
-        second.step();
-    }
-    return verify_particles(first, second);
-}
+namespace test {
 
 bool particle_matches(const particle_life::Particle& left,
                      const particle_life::Particle& right) {
@@ -66,6 +57,16 @@ int verify_particles(const particle_life::Simulation& first,
         return 1;
     }
     return check_particles(first, second);
+}
+
+}  // namespace test
+
+int run_simulation(particle_life::Simulation& first, particle_life::Simulation& second) {
+    for (int step = 0; step < 20; ++step) {
+        first.step();
+        second.step();
+    }
+    return test::verify_particles(first, second);
 }
 
 int verify_checksum(const particle_life::Simulation& first) {
