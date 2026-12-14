@@ -26,19 +26,8 @@ def read_exact(stream, size):
 
 class WindowRenderer:
     def __init__(self, binary, particles, width, height, duration):
-        self.process = subprocess.Popen(
-            [str(binary), "stream", str(particles), "100000000"],
-            stdout=subprocess.PIPE,
-            stderr=subprocess.DEVNULL,
-        )
-        assert self.process.stdout is not None
-
-        magic, self.count, self.world_width, self.world_height = HEADER.unpack(
-            read_exact(self.process.stdout, HEADER.size)
-        )
-        if magic != b"SWAR":
-            raise RuntimeError("unexpected simulation stream")
-
+        self.process = self._start_process(binary, particles)
+        self._read_header()
         self.frame_size = FRAME_NUMBER.size + self.count * PARTICLE.size
         self.width = width
         self.height = height
@@ -46,14 +35,35 @@ class WindowRenderer:
         self.started = None
         self.frames_drawn = 0
         self.closed = False
+        self.root = self._build_window(width, height)
+        self.items = self._create_items()
+        self.root.after(1, self.draw_next)
 
-        self.root = tk.Tk()
-        self.root.title("Particle Life")
-        self.root.configure(bg="#080b16")
-        self.root.protocol("WM_DELETE_WINDOW", self.close)
+    def _start_process(self, binary, particles):
+        process = subprocess.Popen(
+            [str(binary), "stream", str(particles), "100000000"],
+            stdout=subprocess.PIPE,
+            stderr=subprocess.DEVNULL,
+        )
+        assert process.stdout is not None
+        return process
+
+    def _read_header(self):
+        assert self.process.stdout is not None
+        magic, self.count, self.world_width, self.world_height = HEADER.unpack(
+            read_exact(self.process.stdout, HEADER.size)
+        )
+        if magic != b"SWAR":
+            raise RuntimeError("unexpected simulation stream")
+
+    def _build_window(self, width, height):
+        root = tk.Tk()
+        root.title("Particle Life")
+        root.configure(bg="#080b16")
+        root.protocol("WM_DELETE_WINDOW", self.close)
 
         self.canvas = tk.Canvas(
-            self.root,
+            root,
             width=width,
             height=height,
             bg="#080b16",
@@ -62,7 +72,7 @@ class WindowRenderer:
         self.canvas.pack()
 
         self.status = tk.Label(
-            self.root,
+            root,
             text="Preparing the particles...",
             bg="#080b16",
             fg="#d8f3ff",
@@ -71,9 +81,11 @@ class WindowRenderer:
             pady=7,
         )
         self.status.pack(fill="x")
+        return root
 
+    def _create_items(self):
         radius = 2.4
-        self.items = [
+        items = [
             self.canvas.create_oval(
                 -radius,
                 -radius,
@@ -85,7 +97,7 @@ class WindowRenderer:
             for index in range(self.count)
         ]
         self.radius = radius
-        self.root.after(1, self.draw_next)
+        return items
 
     def draw_next(self):
         try:
