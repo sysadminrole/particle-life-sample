@@ -32,15 +32,15 @@ bool particle_in_bounds(const particle_life::Particle& particle) {
            std::isfinite(particle.vx) && std::isfinite(particle.vy);
 }
 
-int verify_particles(const particle_life::Simulation& first,
-                     const particle_life::Simulation& second) {
+bool particle_count_mismatch(const particle_life::Simulation& first,
+                             const particle_life::Simulation& second) {
+    return first.particles().size() != 128 || second.particles().size() != 128;
+}
+
+int check_particles(const particle_life::Simulation& first,
+                    const particle_life::Simulation& second) {
     const auto& first_particles = first.particles();
     const auto& second_particles = second.particles();
-    if (first_particles.size() != 128 || second_particles.size() != 128) {
-        std::cerr << "particle count changed\n";
-        return 1;
-    }
-
     for (std::size_t i = 0; i < first_particles.size(); ++i) {
         const auto& left = first_particles[i];
         const auto& right = second_particles[i];
@@ -54,6 +54,15 @@ int verify_particles(const particle_life::Simulation& first,
         }
     }
     return 0;
+}
+
+int verify_particles(const particle_life::Simulation& first,
+                     const particle_life::Simulation& second) {
+    if (particle_count_mismatch(first, second)) {
+        std::cerr << "particle count changed\n";
+        return 1;
+    }
+    return check_particles(first, second);
 }
 
 int verify_checksum(const particle_life::Simulation& first) {
