@@ -11,10 +11,7 @@ bool close(double left, double right, double tolerance = 1.0e-12) {
 
 }  // namespace
 
-int main() {
-    particle_life::Simulation first(128, 42);
-    particle_life::Simulation second(128, 42);
-
+int run_simulation(particle_life::Simulation& first, particle_life::Simulation& second) {
     for (int step = 0; step < 20; ++step) {
         first.step();
         second.step();
@@ -42,7 +39,10 @@ int main() {
             return 1;
         }
     }
+    return 0;
+}
 
+int verify_checksum(const particle_life::Simulation& first) {
     const double result = first.checksum();
     constexpr double expected_checksum = 610659.60219911579;
     if (!std::isfinite(result) || !close(result, expected_checksum, 1.0e-6)) {
@@ -55,4 +55,14 @@ int main() {
     std::cout.precision(17);
     std::cout << "deterministic checksum: " << result << '\n';
     return 0;
+}
+
+int main() {
+    particle_life::Simulation first(128, 42);
+    particle_life::Simulation second(128, 42);
+
+    if (run_simulation(first, second) != 0) {
+        return 1;
+    }
+    return verify_checksum(first);
 }
