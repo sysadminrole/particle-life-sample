@@ -26,6 +26,17 @@ def read_exact(stream, size):
 
 class WindowRenderer:
     def __init__(self, binary, particles, width, height, duration):
+        self.width = width
+        self.height = height
+        self.duration = duration
+        self.started = None
+        self.frames_drawn = 0
+        self.closed = False
+        self._start_stream(binary, particles)
+        self._build_window()
+        self._create_ovals()
+
+    def _start_stream(self, binary, particles):
         self.process = subprocess.Popen(
             [str(binary), "stream", str(particles), "100000000"],
             stdout=subprocess.PIPE,
@@ -40,13 +51,8 @@ class WindowRenderer:
             raise RuntimeError("unexpected simulation stream")
 
         self.frame_size = FRAME_NUMBER.size + self.count * PARTICLE.size
-        self.width = width
-        self.height = height
-        self.duration = duration
-        self.started = None
-        self.frames_drawn = 0
-        self.closed = False
 
+    def _build_window(self):
         self.root = tk.Tk()
         self.root.title("Particle Life")
         self.root.configure(bg="#080b16")
@@ -54,8 +60,8 @@ class WindowRenderer:
 
         self.canvas = tk.Canvas(
             self.root,
-            width=width,
-            height=height,
+            width=self.width,
+            height=self.height,
             bg="#080b16",
             highlightthickness=0,
         )
@@ -72,6 +78,7 @@ class WindowRenderer:
         )
         self.status.pack(fill="x")
 
+    def _create_ovals(self):
         radius = 2.4
         self.items = [
             self.canvas.create_oval(
