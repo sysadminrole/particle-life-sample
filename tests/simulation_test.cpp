@@ -53,28 +53,32 @@ bool check_checksum(double result) {
     return true;
 }
 
-int main() {
-    particle_life::Simulation first(128, 42);
-    particle_life::Simulation second(128, 42);
-
+double run_steps(particle_life::Simulation& first, particle_life::Simulation& second) {
     for (int step = 0; step < 20; ++step) {
         first.step();
         second.step();
     }
+    return first.checksum();
+}
 
+int run_checks(particle_life::Simulation& first, particle_life::Simulation& second, double result) {
     if (!check_determinism(first.particles(), second.particles())) {
         return 1;
     }
     if (!check_bounds(first.particles())) {
         return 1;
     }
-
-    const double result = first.checksum();
     if (!check_checksum(result)) {
         return 1;
     }
-
     std::cout.precision(17);
     std::cout << "deterministic checksum: " << result << '\n';
     return 0;
+}
+
+int main() {
+    particle_life::Simulation first(128, 42);
+    particle_life::Simulation second(128, 42);
+    const double result = run_steps(first, second);
+    return run_checks(first, second, result);
 }
