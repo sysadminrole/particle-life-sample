@@ -130,23 +130,27 @@ int run_stream(int argc, char** argv) {
     return 0;
 }
 
-int main(int argc, char** argv) {
-    try {
-        if (argc < 2) {
-            usage(argv[0]);
-            return 2;
-        }
-
-        const std::string mode = argv[1];
-        if (mode == "benchmark") {
-            return run_benchmark(argc, argv);
-        }
-        if (mode == "stream") {
-            return run_stream(argc, argv);
-        }
-
+int dispatch(int argc, char** argv) {
+    if (argc < 2) {
         usage(argv[0]);
         return 2;
+    }
+
+    const std::string mode = argv[1];
+    if (mode == "benchmark") {
+        return run_benchmark(argc, argv);
+    }
+    if (mode == "stream") {
+        return run_stream(argc, argv);
+    }
+
+    usage(argv[0]);
+    return 2;
+}
+
+int main(int argc, char** argv) {
+    try {
+        return dispatch(argc, argv);
     } catch (const std::exception& error) {
         std::cerr << "error: " << error.what() << '\n';
         return 1;
