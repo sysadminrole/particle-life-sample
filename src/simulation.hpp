@@ -32,6 +32,17 @@ private:
     static double wrapped_delta(double delta, double span);
     static double wrap(double value, double span);
 
+    void initialize_affinities(std::mt19937& rng);
+    void initialize_particles(std::mt19937& rng, std::size_t particle_count);
+    void compute_velocities();
+    void integrate_particles();
+    void accumulate_forces(std::size_t i, double& force_x, double& force_y) const;
+    void accumulate_force(const Particle& particle, const Particle& other,
+                          double& force_x, double& force_y) const;
+    double pair_strength(std::uint8_t source_species, std::uint8_t target_species,
+                         double distance) const;
+    void clamp_speed(double& vx, double& vy) const;
+
     std::vector<Particle> particles_;
     std::vector<double> next_vx_;
     std::vector<double> next_vy_;
