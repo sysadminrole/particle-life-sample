@@ -32,6 +32,13 @@ private:
     static double wrapped_delta(double delta, double span);
     static double wrap(double value, double span);
 
+    void initialize_affinities(std::mt19937& rng);
+    void initialize_particles(std::mt19937& rng, std::size_t particle_count);
+    void compute_particle(std::size_t i);
+    void apply_particle(std::size_t i);
+    void accumulate_forces(std::size_t i, const Particle& particle, double& force_x, double& force_y);
+    double interaction_strength(const Particle& particle, const Particle& other, double distance);
+
     std::vector<Particle> particles_;
     std::vector<double> next_vx_;
     std::vector<double> next_vy_;
