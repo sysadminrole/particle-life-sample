@@ -37,6 +37,7 @@ private:
     void compute_particle(std::size_t i);
     void apply_particle(std::size_t i);
     void accumulate_forces(std::size_t i, const Particle& particle, double& force_x, double& force_y);
+    void accumulate_pair(const Particle& particle, const Particle& other, double& force_x, double& force_y);
     double interaction_strength(const Particle& particle, const Particle& other, double distance);
 
     std::vector<Particle> particles_;
