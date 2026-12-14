@@ -117,8 +117,6 @@ void usage(const char* program) {
               << "  " << program << " stream [particles=3500] [frames=100000000]\n";
 }
 
-}  // namespace
-
 int run_benchmark_mode(int argc, char** argv) {
     const auto particles = argc > 2 ? parse_count(argv[2], "particles") : 2200;
     const auto frames = argc > 3 ? parse_count(argv[3], "frames") : 30;
