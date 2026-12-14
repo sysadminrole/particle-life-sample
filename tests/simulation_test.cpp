@@ -11,6 +11,9 @@ bool close(double left, double right, double tolerance = 1.0e-12) {
 
 }  // namespace
 
+int verify_particles(const particle_life::Simulation& first,
+                     const particle_life::Simulation& second);
+
 int run_simulation(particle_life::Simulation& first, particle_life::Simulation& second) {
     for (int step = 0; step < 20; ++step) {
         first.step();
