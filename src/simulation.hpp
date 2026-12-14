@@ -32,6 +32,11 @@ private:
     static double wrapped_delta(double delta, double span);
     static double wrap(double value, double span);
 
+    void init_affinity(std::mt19937& rng);
+    void init_particles(std::mt19937& rng);
+    void accumulate_forces(std::size_t i);
+    void integrate_positions();
+
     std::vector<Particle> particles_;
     std::vector<double> next_vx_;
     std::vector<double> next_vy_;
