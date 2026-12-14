@@ -105,22 +105,24 @@ void Simulation::accumulate_forces(std::size_t i, const Particle& particle, doub
         if (i == j) {
             continue;
         }
-
-        const Particle& other = particles_[j];
-        const double dx = wrapped_delta(other.x - particle.x, width);
-        const double dy = wrapped_delta(other.y - particle.y, height);
-        const double distance_sq = dx * dx + dy * dy;
-
-        if (distance_sq <= 1.0e-12 || distance_sq >= interaction_radius_sq) {
-            continue;
-        }
-
-        const double distance = std::sqrt(distance_sq);
-        const double strength = interaction_strength(particle, other, distance);
-        const double scaled = force_scale * strength / distance;
-        force_x += dx * scaled;
-        force_y += dy * scaled;
+        accumulate_pair(particle, particles_[j], force_x, force_y);
     }
+}
+
+void Simulation::accumulate_pair(const Particle& particle, const Particle& other, double& force_x, double& force_y) {
+    const double dx = wrapped_delta(other.x - particle.x, width);
+    const double dy = wrapped_delta(other.y - particle.y, height);
+    const double distance_sq = dx * dx + dy * dy;
+
+    if (distance_sq <= 1.0e-12 || distance_sq >= interaction_radius_sq) {
+        return;
+    }
+
+    const double distance = std::sqrt(distance_sq);
+    const double strength = interaction_strength(particle, other, distance);
+    const double scaled = force_scale * strength / distance;
+    force_x += dx * scaled;
+    force_y += dy * scaled;
 }
 
 double Simulation::interaction_strength(const Particle& particle, const Particle& other, double distance) {
