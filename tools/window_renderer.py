@@ -26,6 +26,17 @@ def read_exact(stream, size):
 
 class WindowRenderer:
     def __init__(self, binary, particles, width, height, duration):
+        self.width = width
+        self.height = height
+        self.duration = duration
+        self.started = None
+        self.frames_drawn = 0
+        self.closed = False
+        self._start_stream(binary, particles)
+        self._build_window()
+        self._create_ovals()
+
+    def _start_stream(self, binary, particles):
         self.process = subprocess.Popen(
             [str(binary), "stream", str(particles), "100000000"],
             stdout=subprocess.PIPE,
@@ -40,13 +51,8 @@ class WindowRenderer:
             raise RuntimeError("unexpected simulation stream")
 
         self.frame_size = FRAME_NUMBER.size + self.count * PARTICLE.size
-        self.width = width
-        self.height = height
-        self.duration = duration
-        self.started = None
-        self.frames_drawn = 0
-        self.closed = False
 
+    def _build_window(self):
         self.root = tk.Tk()
         self.root.title("Particle Life")
         self.root.configure(bg="#080b16")
@@ -54,13 +60,15 @@ class WindowRenderer:
 
         self.canvas = tk.Canvas(
             self.root,
-            width=width,
-            height=height,
+            width=self.width,
+            height=self.height,
             bg="#080b16",
             highlightthickness=0,
         )
         self.canvas.pack()
+        self._build_status()
 
+    def _build_status(self):
         self.status = tk.Label(
             self.root,
             text="Preparing the particles...",
@@ -72,6 +80,7 @@ class WindowRenderer:
         )
         self.status.pack(fill="x")
 
+    def _create_ovals(self):
         radius = 2.4
         self.items = [
             self.canvas.create_oval(
@@ -94,7 +103,15 @@ class WindowRenderer:
             self.close()
             return
 
-        frame_number = FRAME_NUMBER.unpack_from(frame, 0)[0]
+        frame_number = self._unpack_frame(frame)
+        self._update_particles(frame)
+        self._render_status(frame_number)
+        self.root.after(1, self.draw_next)
+
+    def _unpack_frame(self, frame):
+        return FRAME_NUMBER.unpack_from(frame, 0)[0]
+
+    def _update_particles(self, frame):
         offset = FRAME_NUMBER.size
         scale_x = self.width / self.world_width
         scale_y = self.height / self.world_height
@@ -113,6 +130,7 @@ class WindowRenderer:
                 screen_y + radius,
             )
 
+    def _render_status(self, frame_number):
         self.frames_drawn += 1
         now = time.perf_counter()
         if self.started is None:
@@ -127,7 +145,6 @@ class WindowRenderer:
                 f"display {display_fps:5.1f} fps    {remaining:4.1f}s remaining"
             )
         )
-        self.root.after(1, self.draw_next)
 
     def close(self):
         if self.closed:
@@ -145,8 +162,7 @@ class WindowRenderer:
         self.root.mainloop()
 
 
-def main():
-    project = Path(__file__).resolve().parents[1]
+def parse_args(project):
     parser = argparse.ArgumentParser(description="Render Particle Life in a Tk window")
     parser.add_argument("--binary", type=Path, default=project / "build" / "particle_life")
     parser.add_argument("--particles", type=int, default=3500)
@@ -161,7 +177,12 @@ def main():
         parser.error("--duration must be positive")
     if not args.binary.is_file():
         parser.error(f"simulation binary not found: {args.binary}")
+    return args
 
+
+def main():
+    project = Path(__file__).resolve().parents[1]
+    args = parse_args(project)
     WindowRenderer(
         args.binary,
         args.particles,
