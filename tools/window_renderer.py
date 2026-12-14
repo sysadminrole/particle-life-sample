@@ -66,7 +66,9 @@ class WindowRenderer:
             highlightthickness=0,
         )
         self.canvas.pack()
+        self._build_status()
 
+    def _build_status(self):
         self.status = tk.Label(
             self.root,
             text="Preparing the particles...",
