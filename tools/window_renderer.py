@@ -26,6 +26,18 @@ def read_exact(stream, size):
 
 class WindowRenderer:
     def __init__(self, binary, particles, width, height, duration):
+        self.width = width
+        self.height = height
+        self.duration = duration
+        self.started = None
+        self.frames_drawn = 0
+        self.closed = False
+        self._start_process(binary, particles)
+        self._read_header()
+        self.frame_size = FRAME_NUMBER.size + self.count * PARTICLE.size
+        self._build_ui()
+
+    def _start_process(self, binary, particles):
         self.process = subprocess.Popen(
             [str(binary), "stream", str(particles), "100000000"],
             stdout=subprocess.PIPE,
@@ -33,20 +45,14 @@ class WindowRenderer:
         )
         assert self.process.stdout is not None
 
+    def _read_header(self):
         magic, self.count, self.world_width, self.world_height = HEADER.unpack(
             read_exact(self.process.stdout, HEADER.size)
         )
         if magic != b"SWAR":
             raise RuntimeError("unexpected simulation stream")
 
-        self.frame_size = FRAME_NUMBER.size + self.count * PARTICLE.size
-        self.width = width
-        self.height = height
-        self.duration = duration
-        self.started = None
-        self.frames_drawn = 0
-        self.closed = False
-
+    def _build_ui(self):
         self.root = tk.Tk()
         self.root.title("Particle Life")
         self.root.configure(bg="#080b16")
@@ -54,8 +60,8 @@ class WindowRenderer:
 
         self.canvas = tk.Canvas(
             self.root,
-            width=width,
-            height=height,
+            width=self.width,
+            height=self.height,
             bg="#080b16",
             highlightthickness=0,
         )
@@ -95,6 +101,11 @@ class WindowRenderer:
             return
 
         frame_number = FRAME_NUMBER.unpack_from(frame, 0)[0]
+        self._update_items(frame)
+        self._update_status(frame_number)
+        self.root.after(1, self.draw_next)
+
+    def _update_items(self, frame):
         offset = FRAME_NUMBER.size
         scale_x = self.width / self.world_width
         scale_y = self.height / self.world_height
@@ -113,6 +124,7 @@ class WindowRenderer:
                 screen_y + radius,
             )
 
+    def _update_status(self, frame_number):
         self.frames_drawn += 1
         now = time.perf_counter()
         if self.started is None:
@@ -127,7 +139,6 @@ class WindowRenderer:
                 f"display {display_fps:5.1f} fps    {remaining:4.1f}s remaining"
             )
         )
-        self.root.after(1, self.draw_next)
 
     def close(self):
         if self.closed:
