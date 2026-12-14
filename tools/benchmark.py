@@ -52,6 +52,15 @@ def run_benchmark(project, binary, args):
     )
 
 
+def warn_failed_visualize(returncode):
+    print(
+        "warning: --visualize pass failed (exit "
+        f"{returncode}); measured results above are unaffected "
+        "(likely no graphical display available, e.g. a headless runner)",
+        file=sys.stderr,
+    )
+
+
 def run_visualize(project, binary, args):
     visualize = subprocess.run(
         [
@@ -67,12 +76,7 @@ def run_visualize(project, binary, args):
         cwd=project,
     )
     if visualize.returncode != 0:
-        print(
-            "warning: --visualize pass failed (exit "
-            f"{visualize.returncode}); measured results above are unaffected "
-            "(likely no graphical display available, e.g. a headless runner)",
-            file=sys.stderr,
-        )
+        warn_failed_visualize(visualize.returncode)
 
 
 def main():
