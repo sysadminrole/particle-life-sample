@@ -26,6 +26,12 @@ def read_exact(stream, size):
 
 class WindowRenderer:
     def __init__(self, binary, particles, width, height, duration):
+        self._start_process(binary, particles)
+        self._read_header()
+        self._store_dimensions(width, height, duration)
+        self._build_window()
+
+    def _start_process(self, binary, particles):
         self.process = subprocess.Popen(
             [str(binary), "stream", str(particles), "100000000"],
             stdout=subprocess.PIPE,
@@ -33,12 +39,14 @@ class WindowRenderer:
         )
         assert self.process.stdout is not None
 
+    def _read_header(self):
         magic, self.count, self.world_width, self.world_height = HEADER.unpack(
             read_exact(self.process.stdout, HEADER.size)
         )
         if magic != b"SWAR":
             raise RuntimeError("unexpected simulation stream")
 
+    def _store_dimensions(self, width, height, duration):
         self.frame_size = FRAME_NUMBER.size + self.count * PARTICLE.size
         self.width = width
         self.height = height
@@ -47,20 +55,30 @@ class WindowRenderer:
         self.frames_drawn = 0
         self.closed = False
 
+    def _build_window(self):
+        self._create_root()
+        self._create_canvas()
+        self._create_status()
+        self._create_items()
+        self.root.after(1, self.draw_next)
+
+    def _create_root(self):
         self.root = tk.Tk()
         self.root.title("Particle Life")
         self.root.configure(bg="#080b16")
         self.root.protocol("WM_DELETE_WINDOW", self.close)
 
+    def _create_canvas(self):
         self.canvas = tk.Canvas(
             self.root,
-            width=width,
-            height=height,
+            width=self.width,
+            height=self.height,
             bg="#080b16",
             highlightthickness=0,
         )
         self.canvas.pack()
 
+    def _create_status(self):
         self.status = tk.Label(
             self.root,
             text="Preparing the particles...",
@@ -72,6 +90,7 @@ class WindowRenderer:
         )
         self.status.pack(fill="x")
 
+    def _create_items(self):
         radius = 2.4
         self.items = [
             self.canvas.create_oval(
@@ -85,16 +104,24 @@ class WindowRenderer:
             for index in range(self.count)
         ]
         self.radius = radius
-        self.root.after(1, self.draw_next)
 
     def draw_next(self):
+        frame = self._read_frame()
+        if frame is None:
+            return
+        frame_number = FRAME_NUMBER.unpack_from(frame, 0)[0]
+        self._update_items(frame)
+        self._update_status(frame_number)
+        self.root.after(1, self.draw_next)
+
+    def _read_frame(self):
         try:
-            frame = read_exact(self.process.stdout, self.frame_size)
+            return read_exact(self.process.stdout, self.frame_size)
         except EOFError:
             self.close()
-            return
+            return None
 
-        frame_number = FRAME_NUMBER.unpack_from(frame, 0)[0]
+    def _update_items(self, frame):
         offset = FRAME_NUMBER.size
         scale_x = self.width / self.world_width
         scale_y = self.height / self.world_height
@@ -113,6 +140,7 @@ class WindowRenderer:
                 screen_y + radius,
             )
 
+    def _update_status(self, frame_number):
         self.frames_drawn += 1
         now = time.perf_counter()
         if self.started is None:
@@ -127,7 +155,6 @@ class WindowRenderer:
                 f"display {display_fps:5.1f} fps    {remaining:4.1f}s remaining"
             )
         )
-        self.root.after(1, self.draw_next)
 
     def close(self):
         if self.closed:
@@ -145,22 +172,30 @@ class WindowRenderer:
         self.root.mainloop()
 
 
-def main():
-    project = Path(__file__).resolve().parents[1]
+def build_parser(project):
     parser = argparse.ArgumentParser(description="Render Particle Life in a Tk window")
     parser.add_argument("--binary", type=Path, default=project / "build" / "particle_life")
     parser.add_argument("--particles", type=int, default=3500)
     parser.add_argument("--duration", type=float, default=10.0)
     parser.add_argument("--width", type=int, default=1100)
     parser.add_argument("--height", type=int, default=620)
-    args = parser.parse_args()
+    return parser
 
+
+def validate_args(parser, args):
     if args.particles <= 0:
         parser.error("--particles must be positive")
     if args.duration <= 0:
         parser.error("--duration must be positive")
     if not args.binary.is_file():
         parser.error(f"simulation binary not found: {args.binary}")
+
+
+def main():
+    project = Path(__file__).resolve().parents[1]
+    parser = build_parser(project)
+    args = parser.parse_args()
+    validate_args(parser, args)
 
     WindowRenderer(
         args.binary,
