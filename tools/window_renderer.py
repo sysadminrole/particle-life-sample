@@ -101,6 +101,8 @@ class WindowRenderer:
 
     def draw_next(self):
         frame = self._read_frame()
+        if frame is None:
+            return
         frame_number = FRAME_NUMBER.unpack_from(frame, 0)[0]
         self._update_items(frame)
         self._update_status(frame_number)
