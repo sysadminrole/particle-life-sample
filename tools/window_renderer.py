@@ -56,11 +56,19 @@ class WindowRenderer:
         self.closed = False
 
     def _build_window(self):
+        self._create_root()
+        self._create_canvas()
+        self._create_status()
+        self._create_items()
+        self.root.after(1, self.draw_next)
+
+    def _create_root(self):
         self.root = tk.Tk()
         self.root.title("Particle Life")
         self.root.configure(bg="#080b16")
         self.root.protocol("WM_DELETE_WINDOW", self.close)
 
+    def _create_canvas(self):
         self.canvas = tk.Canvas(
             self.root,
             width=self.width,
@@ -70,6 +78,7 @@ class WindowRenderer:
         )
         self.canvas.pack()
 
+    def _create_status(self):
         self.status = tk.Label(
             self.root,
             text="Preparing the particles...",
@@ -80,9 +89,6 @@ class WindowRenderer:
             pady=7,
         )
         self.status.pack(fill="x")
-
-        self._create_items()
-        self.root.after(1, self.draw_next)
 
     def _create_items(self):
         radius = 2.4
