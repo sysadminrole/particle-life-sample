@@ -31,7 +31,7 @@ def build_parser(project):
     return parser
 
 
-def run_benchmark(binary, args, results):
+def run_benchmark(binary, args, results, project):
     subprocess.run(
         [
             str(binary),
@@ -40,6 +40,7 @@ def run_benchmark(binary, args, results):
             str(args.frames),
             str(results),
         ],
+        cwd=project,
         check=True,
     )
 
