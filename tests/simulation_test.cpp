@@ -1,7 +1,9 @@
 #include "simulation.hpp"
 
 #include <cmath>
+#include <cstddef>
 #include <iostream>
+#include <vector>
 
 namespace {
 
