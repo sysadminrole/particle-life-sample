@@ -33,6 +33,8 @@ private:
 
     double accumulated_strength(const Particle& particle, const Particle& other,
                                 double distance) const;
+    void apply_interaction(const Particle& particle, const Particle& other,
+                           double& force_x, double& force_y) const;
     void accumulate_forces(const Particle& particle, double& force_x,
                            double& force_y) const;
     void compute_velocity(std::size_t i);
