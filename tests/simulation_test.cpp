@@ -43,19 +43,35 @@ int check_checksum(double result) {
     return 0;
 }
 
-int run_determinism_checks(particle_life::Simulation& first, particle_life::Simulation& second) {
+void run_steps(particle_life::Simulation& first, particle_life::Simulation& second) {
     for (int step = 0; step < 20; ++step) {
         first.step();
         second.step();
     }
+}
 
-    const auto& first_particles = first.particles();
-    const auto& second_particles = second.particles();
+int check_particle_count(const std::vector<particle_life::Particle>& first_particles,
+                         const std::vector<particle_life::Particle>& second_particles) {
     if (first_particles.size() != 128 || second_particles.size() != 128) {
         std::cerr << "particle count changed\n";
         return 1;
     }
+    return 0;
+}
 
+void print_checksum(double result) {
+    std::cout.precision(17);
+    std::cout << "deterministic checksum: " << result << '\n';
+}
+
+int run_determinism_checks(particle_life::Simulation& first, particle_life::Simulation& second) {
+    run_steps(first, second);
+
+    const auto& first_particles = first.particles();
+    const auto& second_particles = second.particles();
+    if (check_particle_count(first_particles, second_particles) != 0) {
+        return 1;
+    }
     if (check_particle_determinism(first_particles, second_particles) != 0) {
         return 1;
     }
@@ -65,8 +81,7 @@ int run_determinism_checks(particle_life::Simulation& first, particle_life::Simu
         return 1;
     }
 
-    std::cout.precision(17);
-    std::cout << "deterministic checksum: " << result << '\n';
+    print_checksum(result);
     return 0;
 }
 
