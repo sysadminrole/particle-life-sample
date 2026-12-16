@@ -19,10 +19,11 @@ constexpr double height = Simulation::height;
 
 }  // namespace
 
-void initialize_affinity(double (&affinity)[species_count][species_count], std::mt19937& rng) {
+void initialize_affinity(double (&affinity)[Simulation::species_count][Simulation::species_count],
+                         std::mt19937& rng) {
     std::uniform_real_distribution<double> affinity_dist(-1.0, 1.0);
-    for (std::size_t source = 0; source < species_count; ++source) {
-        for (std::size_t target = 0; target < species_count; ++target) {
+    for (std::size_t source = 0; source < Simulation::species_count; ++source) {
+        for (std::size_t target = 0; target < Simulation::species_count; ++target) {
             affinity[source][target] = affinity_dist(rng);
         }
         affinity[source][source] = 0.45 + 0.08 * static_cast<double>(source);
@@ -40,7 +41,7 @@ void initialize_particles(std::vector<Particle>& particles, std::mt19937& rng) {
             y_dist(rng),
             velocity_dist(rng),
             velocity_dist(rng),
-            static_cast<std::uint8_t>(i % species_count),
+            static_cast<std::uint8_t>(i % Simulation::species_count),
         };
     }
 }
