@@ -20,8 +20,7 @@ def positive_float(value):
     return parsed
 
 
-def main():
-    project = Path(__file__).resolve().parents[1]
+def build_parser():
     parser = argparse.ArgumentParser(description="Benchmark the Particle Life simulation")
     parser.add_argument("--particles", type=positive_int, default=2200)
     parser.add_argument("--frames", type=positive_int, default=30)
@@ -29,12 +28,10 @@ def main():
     parser.add_argument("--no-visualize", dest="visualize", action="store_false")
     parser.add_argument("--duration", type=positive_float, default=10.0)
     parser.add_argument("--visual-particles", type=positive_int, default=3500)
-    args = parser.parse_args()
+    return parser
 
-    binary = project / "build" / "particle_life"
-    if not binary.is_file():
-        parser.error("build/particle_life does not exist; run the compile command first")
 
+def run_benchmark(project, binary, args):
     results = project / "artemis_results.json"
     results.unlink(missing_ok=True)
     subprocess.run(
@@ -49,27 +46,42 @@ def main():
         check=True,
     )
 
-    if args.visualize:
-        visualize = subprocess.run(
-            [
-                sys.executable,
-                str(project / "tools" / "window_renderer.py"),
-                "--binary",
-                str(binary),
-                "--particles",
-                str(args.visual_particles),
-                "--duration",
-                str(args.duration),
-            ],
-            cwd=project,
+
+def run_visualize(project, binary, args):
+    visualize = subprocess.run(
+        [
+            sys.executable,
+            str(project / "tools" / "window_renderer.py"),
+            "--binary",
+            str(binary),
+            "--particles",
+            str(args.visual_particles),
+            "--duration",
+            str(args.duration),
+        ],
+        cwd=project,
+    )
+    if visualize.returncode != 0:
+        print(
+            "warning: --visualize pass failed (exit "
+            f"{visualize.returncode}); measured results above are unaffected "
+            "(likely no graphical display available, e.g. a headless runner)",
+            file=sys.stderr,
         )
-        if visualize.returncode != 0:
-            print(
-                "warning: --visualize pass failed (exit "
-                f"{visualize.returncode}); measured results above are unaffected "
-                "(likely no graphical display available, e.g. a headless runner)",
-                file=sys.stderr,
-            )
+
+
+def main():
+    project = Path(__file__).resolve().parents[1]
+    parser = build_parser()
+    args = parser.parse_args()
+
+    binary = project / "build" / "particle_life"
+    if not binary.is_file():
+        parser.error("build/particle_life does not exist; run the compile command first")
+
+    run_benchmark(project, binary, args)
+    if args.visualize:
+        run_visualize(project, binary, args)
 
 
 if __name__ == "__main__":
