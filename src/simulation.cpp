@@ -92,7 +92,7 @@ void Simulation::accumulate_forces() {
 
             const double distance = std::sqrt(distance_sq);
             const double strength =
-                pair_strength(particle, other, dx, dy, distance_sq, distance, affinity_[particle.species]);
+                pair_strength(other, distance, affinity_[particle.species]);
 
             const double scaled = force_scale * strength / distance;
             force_x += dx * scaled;
