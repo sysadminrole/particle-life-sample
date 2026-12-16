@@ -37,9 +37,8 @@ private:
 
     static double wrapped_delta(double delta, double span);
     static double wrap(double value, double span);
-    static double pair_strength(const Particle& particle, const Particle& other,
-                                double dx, double dy, double distance_sq,
-                                double distance, const double affinity_table[]);
+    static double pair_strength(const Particle& other, double distance,
+                                const double affinity_table[]);
 
     std::vector<Particle> particles_;
     std::vector<double> next_vx_;
