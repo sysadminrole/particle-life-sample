@@ -30,6 +30,15 @@ public:
     static constexpr std::size_t species_count = 5;
 
 private:
+    void init_affinities(std::mt19937& rng);
+    void init_particles(std::mt19937& rng);
+    void update_velocity(std::size_t i);
+    std::pair<double, double> accumulate_force(std::size_t i) const;
+    void add_pair_force(const Particle& particle, const Particle& other,
+                        double& force_x, double& force_y) const;
+    double interaction_strength(const Particle& particle, const Particle& other,
+                                double distance) const;
+
     static double wrapped_delta(double delta, double span);
     static double wrap(double value, double span);
 
