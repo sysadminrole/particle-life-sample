@@ -31,6 +31,12 @@ private:
     static double wrapped_delta(double delta, double span);
     static double wrap(double value, double span);
 
+    void accumulate_forces();
+    void update_velocity(std::size_t i, double& vx, double& vy);
+    void add_pair_force(std::size_t i, std::size_t j, double& force_x, double& force_y);
+    static void clamp_speed(double& vx, double& vy);
+    void integrate_positions();
+
     std::vector<Particle> particles_;
     std::vector<double> next_vx_;
     std::vector<double> next_vy_;
