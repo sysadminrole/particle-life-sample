@@ -81,27 +81,30 @@ double Simulation::accumulated_strength(const Particle& particle, const Particle
     return affinity_[particle.species][other.species] * envelope;
 }
 
+void Simulation::apply_interaction(const Particle& particle, const Particle& other,
+                                   double& force_x, double& force_y) const {
+    const double dx = wrapped_delta(other.x - particle.x, width);
+    const double dy = wrapped_delta(other.y - particle.y, height);
+    const double distance_sq = dx * dx + dy * dy;
+
+    if (distance_sq <= 1.0e-12 || distance_sq >= interaction_radius_sq) {
+        return;
+    }
+
+    const double distance = std::sqrt(distance_sq);
+    const double strength = accumulated_strength(particle, other, distance);
+    const double scaled = force_scale * strength / distance;
+    force_x += dx * scaled;
+    force_y += dy * scaled;
+}
+
 void Simulation::accumulate_forces(const Particle& particle, double& force_x,
                                    double& force_y) const {
     for (std::size_t j = 0; j < particles_.size(); ++j) {
         const Particle& other = particles_[j];
-        if (&other == &particle) {
-            continue;
+        if (&other != &particle) {
+            apply_interaction(particle, other, force_x, force_y);
         }
-
-        const double dx = wrapped_delta(other.x - particle.x, width);
-        const double dy = wrapped_delta(other.y - particle.y, height);
-        const double distance_sq = dx * dx + dy * dy;
-
-        if (distance_sq <= 1.0e-12 || distance_sq >= interaction_radius_sq) {
-            continue;
-        }
-
-        const double distance = std::sqrt(distance_sq);
-        const double strength = accumulated_strength(particle, other, distance);
-        const double scaled = force_scale * strength / distance;
-        force_x += dx * scaled;
-        force_y += dy * scaled;
     }
 }
 
