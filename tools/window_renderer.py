@@ -61,7 +61,10 @@ class WindowRenderer:
         self.root.title("Particle Life")
         self.root.configure(bg="#080b16")
         self.root.protocol("WM_DELETE_WINDOW", self.close)
+        self.build_canvas(width, height)
+        self.build_status()
 
+    def build_canvas(self, width, height):
         self.canvas = tk.Canvas(
             self.root,
             width=width,
@@ -71,6 +74,7 @@ class WindowRenderer:
         )
         self.canvas.pack()
 
+    def build_status(self):
         self.status = tk.Label(
             self.root,
             text="Preparing the particles...",
