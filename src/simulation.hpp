@@ -34,6 +34,7 @@ private:
     void accumulate_forces();
     void update_velocity(std::size_t i, double& vx, double& vy);
     void add_pair_force(std::size_t i, std::size_t j, double& force_x, double& force_y);
+    double pair_strength(const Particle& particle, const Particle& other, double distance) const;
     static void clamp_speed(double& vx, double& vy);
     void integrate_positions();
 
