@@ -22,6 +22,20 @@ bool particles_in_bounds(const particle_life::Particle& left) {
            std::isfinite(left.vy);
 }
 
+int verify_particle(std::size_t i, const particle_life::Particle& left,
+                    const particle_life::Particle& right) {
+    if (!close(left.x, right.x) || !close(left.y, right.y) || !close(left.vx, right.vx) ||
+        !close(left.vy, right.vy) || left.species != right.species) {
+        std::cerr << "simulation is not deterministic at particle " << i << '\n';
+        return 1;
+    }
+    if (!particles_in_bounds(left)) {
+        std::cerr << "particle escaped simulation bounds at index " << i << '\n';
+        return 1;
+    }
+    return 0;
+}
+
 int verify_determinism(const particle_life::Simulation& first,
                        const particle_life::Simulation& second) {
     const auto& first_particles = first.particles();
@@ -32,15 +46,7 @@ int verify_determinism(const particle_life::Simulation& first,
     }
 
     for (std::size_t i = 0; i < first_particles.size(); ++i) {
-        const auto& left = first_particles[i];
-        const auto& right = second_particles[i];
-        if (!close(left.x, right.x) || !close(left.y, right.y) || !close(left.vx, right.vx) ||
-            !close(left.vy, right.vy) || left.species != right.species) {
-            std::cerr << "simulation is not deterministic at particle " << i << '\n';
-            return 1;
-        }
-        if (!particles_in_bounds(left)) {
-            std::cerr << "particle escaped simulation bounds at index " << i << '\n';
+        if (verify_particle(i, first_particles[i], second_particles[i]) != 0) {
             return 1;
         }
     }
