@@ -110,8 +110,7 @@ void Simulation::step() {
     integrate();
 }
 
-double Simulation::pair_strength(const Particle& particle, const Particle& other, double dx, double dy,
-                                 double distance_sq, double distance,
+double Simulation::pair_strength(const Particle& other, double distance,
                                  const double affinity_table[]) {
     double strength;
     if (distance < repulsion_radius) {
