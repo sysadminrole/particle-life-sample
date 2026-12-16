@@ -2,6 +2,8 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <random>
+#include <utility>
 #include <vector>
 
 namespace particle_life {
