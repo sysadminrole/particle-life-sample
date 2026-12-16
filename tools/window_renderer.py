@@ -105,6 +105,11 @@ class WindowRenderer:
             return
 
         frame_number = FRAME_NUMBER.unpack_from(frame, 0)[0]
+        self._update_particles(frame)
+        self._update_status(frame_number)
+        self.root.after(1, self.draw_next)
+
+    def _update_particles(self, frame):
         offset = FRAME_NUMBER.size
         scale_x = self.width / self.world_width
         scale_y = self.height / self.world_height
@@ -123,6 +128,7 @@ class WindowRenderer:
                 screen_y + radius,
             )
 
+    def _update_status(self, frame_number):
         self.frames_drawn += 1
         now = time.perf_counter()
         if self.started is None:
@@ -137,7 +143,6 @@ class WindowRenderer:
                 f"display {display_fps:5.1f} fps    {remaining:4.1f}s remaining"
             )
         )
-        self.root.after(1, self.draw_next)
 
     def close(self):
         if self.closed:
