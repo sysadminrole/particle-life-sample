@@ -78,7 +78,7 @@ def main():
 
     results = project / "artemis_results.json"
     results.unlink(missing_ok=True)
-    run_benchmark(binary, args, results)
+    run_benchmark(binary, args, results, project)
 
     if args.visualize:
         run_visualize(binary, args, project)
