@@ -26,19 +26,8 @@ def read_exact(stream, size):
 
 class WindowRenderer:
     def __init__(self, binary, particles, width, height, duration):
-        self.process = subprocess.Popen(
-            [str(binary), "stream", str(particles), "100000000"],
-            stdout=subprocess.PIPE,
-            stderr=subprocess.DEVNULL,
-        )
-        assert self.process.stdout is not None
-
-        magic, self.count, self.world_width, self.world_height = HEADER.unpack(
-            read_exact(self.process.stdout, HEADER.size)
-        )
-        if magic != b"SWAR":
-            raise RuntimeError("unexpected simulation stream")
-
+        self.process = self._start_process(binary, particles)
+        self._read_stream_header()
         self.frame_size = FRAME_NUMBER.size + self.count * PARTICLE.size
         self.width = width
         self.height = height
@@ -47,6 +36,27 @@ class WindowRenderer:
         self.frames_drawn = 0
         self.closed = False
 
+        self._build_widgets(width, height)
+        self._create_items()
+        self.root.after(1, self.draw_next)
+
+    def _start_process(self, binary, particles):
+        process = subprocess.Popen(
+            [str(binary), "stream", str(particles), "100000000"],
+            stdout=subprocess.PIPE,
+            stderr=subprocess.DEVNULL,
+        )
+        assert process.stdout is not None
+        return process
+
+    def _read_stream_header(self):
+        magic, self.count, self.world_width, self.world_height = HEADER.unpack(
+            read_exact(self.process.stdout, HEADER.size)
+        )
+        if magic != b"SWAR":
+            raise RuntimeError("unexpected simulation stream")
+
+    def _build_widgets(self, width, height):
         self.root = tk.Tk()
         self.root.title("Particle Life")
         self.root.configure(bg="#080b16")
@@ -72,6 +82,7 @@ class WindowRenderer:
         )
         self.status.pack(fill="x")
 
+    def _create_items(self):
         radius = 2.4
         self.items = [
             self.canvas.create_oval(
@@ -85,7 +96,6 @@ class WindowRenderer:
             for index in range(self.count)
         ]
         self.radius = radius
-        self.root.after(1, self.draw_next)
 
     def draw_next(self):
         try:
