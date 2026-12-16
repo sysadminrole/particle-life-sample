@@ -32,6 +32,9 @@ private:
     void initialize_affinity(std::mt19937& rng);
     void initialize_particles(std::mt19937& rng);
     void accumulate_forces();
+    void accumulate_pair_forces(std::size_t i, const Particle& particle,
+                                double& force_x, double& force_y);
+    void update_forces(std::size_t i);
     Particle update_velocity(const Particle& particle, double force_x, double force_y) const;
     void integrate();
 
