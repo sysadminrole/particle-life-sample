@@ -99,10 +99,9 @@ void Simulation::accumulate_forces() {
             force_y += dy * scaled;
         }
 
-        particles_[i] = Particle{
-            particle.x, particle.y, particle.vx, particle.vy, particle.species};
-        next_vx_[i] = update_velocity(particle, force_x, force_y).vx;
-        next_vy_[i] = update_velocity(particle, force_x, force_y).vy;
+        const Particle updated = update_velocity(particle, force_x, force_y);
+        next_vx_[i] = updated.vx;
+        next_vy_[i] = updated.vy;
     }
 }
 
