@@ -28,8 +28,17 @@ public:
     static constexpr std::size_t species_count = 5;
 
 private:
+    void initialize_affinity(std::mt19937& rng);
+    void initialize_particles(std::mt19937& rng);
+    void accumulate_forces();
+    Particle update_velocity(const Particle& particle, double force_x, double force_y) const;
+    void integrate();
+
     static double wrapped_delta(double delta, double span);
     static double wrap(double value, double span);
+    static double pair_strength(const Particle& particle, const Particle& other,
+                                double dx, double dy, double distance_sq,
+                                double distance, const double affinity_table[]);
 
     std::vector<Particle> particles_;
     std::vector<double> next_vx_;
