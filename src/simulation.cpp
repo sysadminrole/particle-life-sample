@@ -65,52 +65,71 @@ double Simulation::wrap(double value, double span) {
 }
 
 void Simulation::step() {
+    accumulate_forces();
+    integrate_positions();
+}
+
+void Simulation::accumulate_forces() {
     for (std::size_t i = 0; i < particles_.size(); ++i) {
-        const Particle& particle = particles_[i];
-        double force_x = 0.0;
-        double force_y = 0.0;
-
-        for (std::size_t j = 0; j < particles_.size(); ++j) {
-            if (i == j) {
-                continue;
-            }
-
-            const Particle& other = particles_[j];
-            const double dx = wrapped_delta(other.x - particle.x, width);
-            const double dy = wrapped_delta(other.y - particle.y, height);
-            const double distance_sq = dx * dx + dy * dy;
-
-            if (distance_sq <= 1.0e-12 || distance_sq >= interaction_radius_sq) {
-                continue;
-            }
-
-            const double distance = std::sqrt(distance_sq);
-            double strength;
-            if (distance < repulsion_radius) {
-                strength = distance / repulsion_radius - 1.0;
-            } else {
-                const double envelope = 1.0 - std::abs(2.0 * distance / interaction_radius - 1.0);
-                strength = affinity_[particle.species][other.species] * envelope;
-            }
-
-            const double scaled = force_scale * strength / distance;
-            force_x += dx * scaled;
-            force_y += dy * scaled;
-        }
-
-        double vx = (particle.vx + force_x) * damping;
-        double vy = (particle.vy + force_y) * damping;
-        const double speed_sq = vx * vx + vy * vy;
-        if (speed_sq > max_speed * max_speed) {
-            const double scale = max_speed / std::sqrt(speed_sq);
-            vx *= scale;
-            vy *= scale;
-        }
-
+        double vx = 0.0;
+        double vy = 0.0;
+        update_velocity(i, vx, vy);
         next_vx_[i] = vx;
         next_vy_[i] = vy;
     }
+}
 
+void Simulation::update_velocity(std::size_t i, double& vx, double& vy) {
+    const Particle& particle = particles_[i];
+    double force_x = 0.0;
+    double force_y = 0.0;
+
+    for (std::size_t j = 0; j < particles_.size(); ++j) {
+        if (i != j) {
+            add_pair_force(i, j, force_x, force_y);
+        }
+    }
+
+    vx = (particle.vx + force_x) * damping;
+    vy = (particle.vy + force_y) * damping;
+    clamp_speed(vx, vy);
+}
+
+void Simulation::add_pair_force(std::size_t i, std::size_t j, double& force_x, double& force_y) {
+    const Particle& particle = particles_[i];
+    const Particle& other = particles_[j];
+    const double dx = wrapped_delta(other.x - particle.x, width);
+    const double dy = wrapped_delta(other.y - particle.y, height);
+    const double distance_sq = dx * dx + dy * dy;
+
+    if (distance_sq <= 1.0e-12 || distance_sq >= interaction_radius_sq) {
+        return;
+    }
+
+    const double distance = std::sqrt(distance_sq);
+    double strength;
+    if (distance < repulsion_radius) {
+        strength = distance / repulsion_radius - 1.0;
+    } else {
+        const double envelope = 1.0 - std::abs(2.0 * distance / interaction_radius - 1.0);
+        strength = affinity_[particle.species][other.species] * envelope;
+    }
+
+    const double scaled = force_scale * strength / distance;
+    force_x += dx * scaled;
+    force_y += dy * scaled;
+}
+
+void Simulation::clamp_speed(double& vx, double& vy) {
+    const double speed_sq = vx * vx + vy * vy;
+    if (speed_sq > max_speed * max_speed) {
+        const double scale = max_speed / std::sqrt(speed_sq);
+        vx *= scale;
+        vy *= scale;
+    }
+}
+
+void Simulation::integrate_positions() {
     for (std::size_t i = 0; i < particles_.size(); ++i) {
         Particle& particle = particles_[i];
         particle.vx = next_vx_[i];
