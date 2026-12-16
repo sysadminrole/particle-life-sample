@@ -26,19 +26,8 @@ def read_exact(stream, size):
 
 class WindowRenderer:
     def __init__(self, binary, particles, width, height, duration):
-        self.process = subprocess.Popen(
-            [str(binary), "stream", str(particles), "100000000"],
-            stdout=subprocess.PIPE,
-            stderr=subprocess.DEVNULL,
-        )
-        assert self.process.stdout is not None
-
-        magic, self.count, self.world_width, self.world_height = HEADER.unpack(
-            read_exact(self.process.stdout, HEADER.size)
-        )
-        if magic != b"SWAR":
-            raise RuntimeError("unexpected simulation stream")
-
+        self._spawn(binary, particles)
+        self._read_header()
         self.frame_size = FRAME_NUMBER.size + self.count * PARTICLE.size
         self.width = width
         self.height = height
@@ -46,7 +35,25 @@ class WindowRenderer:
         self.started = None
         self.frames_drawn = 0
         self.closed = False
+        self._build_ui()
+        self.root.after(1, self.draw_next)
 
+    def _spawn(self, binary, particles):
+        self.process = subprocess.Popen(
+            [str(binary), "stream", str(particles), "100000000"],
+            stdout=subprocess.PIPE,
+            stderr=subprocess.DEVNULL,
+        )
+        assert self.process.stdout is not None
+
+    def _read_header(self):
+        magic, self.count, self.world_width, self.world_height = HEADER.unpack(
+            read_exact(self.process.stdout, HEADER.size)
+        )
+        if magic != b"SWAR":
+            raise RuntimeError("unexpected simulation stream")
+
+    def _build_ui(self):
         self.root = tk.Tk()
         self.root.title("Particle Life")
         self.root.configure(bg="#080b16")
@@ -54,8 +61,8 @@ class WindowRenderer:
 
         self.canvas = tk.Canvas(
             self.root,
-            width=width,
-            height=height,
+            width=self.width,
+            height=self.height,
             bg="#080b16",
             highlightthickness=0,
         )
@@ -85,7 +92,6 @@ class WindowRenderer:
             for index in range(self.count)
         ]
         self.radius = radius
-        self.root.after(1, self.draw_next)
 
     def draw_next(self):
         try:
@@ -98,7 +104,17 @@ class WindowRenderer:
         offset = FRAME_NUMBER.size
         scale_x = self.width / self.world_width
         scale_y = self.height / self.world_height
+        self._position_particles(frame, offset, scale_x, scale_y)
 
+        self.frames_drawn += 1
+        now = time.perf_counter()
+        if self.started is None:
+            self.started = now
+            self.root.after(round(self.duration * 1000), self.close)
+        self._update_status(frame_number, now)
+        self.root.after(1, self.draw_next)
+
+    def _position_particles(self, frame, offset, scale_x, scale_y):
         for item in self.items:
             x, y, _species = PARTICLE.unpack_from(frame, offset)
             offset += PARTICLE.size
@@ -113,11 +129,7 @@ class WindowRenderer:
                 screen_y + radius,
             )
 
-        self.frames_drawn += 1
-        now = time.perf_counter()
-        if self.started is None:
-            self.started = now
-            self.root.after(round(self.duration * 1000), self.close)
+    def _update_status(self, frame_number, now):
         elapsed = now - self.started
         display_fps = self.frames_drawn / elapsed if elapsed else 0.0
         remaining = max(0.0, self.duration - elapsed)
@@ -127,7 +139,6 @@ class WindowRenderer:
                 f"display {display_fps:5.1f} fps    {remaining:4.1f}s remaining"
             )
         )
-        self.root.after(1, self.draw_next)
 
     def close(self):
         if self.closed:
