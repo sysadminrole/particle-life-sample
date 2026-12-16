@@ -57,11 +57,17 @@ class WindowRenderer:
             raise RuntimeError("unexpected simulation stream")
 
     def _build_widgets(self, width, height):
+        self._build_root()
+        self._build_canvas(width, height)
+        self._build_status()
+
+    def _build_root(self):
         self.root = tk.Tk()
         self.root.title("Particle Life")
         self.root.configure(bg="#080b16")
         self.root.protocol("WM_DELETE_WINDOW", self.close)
 
+    def _build_canvas(self, width, height):
         self.canvas = tk.Canvas(
             self.root,
             width=width,
@@ -71,6 +77,7 @@ class WindowRenderer:
         )
         self.canvas.pack()
 
+    def _build_status(self):
         self.status = tk.Label(
             self.root,
             text="Preparing the particles...",
