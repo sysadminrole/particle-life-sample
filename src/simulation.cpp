@@ -70,38 +70,40 @@ double Simulation::wrap(double value, double span) {
     return value;
 }
 
+void Simulation::accumulate_pair_forces(std::size_t i, const Particle& particle,
+                                        double& force_x, double& force_y) {
+    for (std::size_t j = 0; j < particles_.size(); ++j) {
+        if (i == j) {
+            continue;
+        }
+        const Particle& other = particles_[j];
+        const double dx = wrapped_delta(other.x - particle.x, width);
+        const double dy = wrapped_delta(other.y - particle.y, height);
+        const double distance_sq = dx * dx + dy * dy;
+        if (distance_sq <= 1.0e-12 || distance_sq >= interaction_radius_sq) {
+            continue;
+        }
+        const double distance = std::sqrt(distance_sq);
+        const double strength = pair_strength(other, distance, affinity_[particle.species]);
+        const double scaled = force_scale * strength / distance;
+        force_x += dx * scaled;
+        force_y += dy * scaled;
+    }
+}
+
+void Simulation::update_forces(std::size_t i) {
+    const Particle& particle = particles_[i];
+    double force_x = 0.0;
+    double force_y = 0.0;
+    accumulate_pair_forces(i, particle, force_x, force_y);
+    const Particle updated = update_velocity(particle, force_x, force_y);
+    next_vx_[i] = updated.vx;
+    next_vy_[i] = updated.vy;
+}
+
 void Simulation::accumulate_forces() {
     for (std::size_t i = 0; i < particles_.size(); ++i) {
-        const Particle& particle = particles_[i];
-        double force_x = 0.0;
-        double force_y = 0.0;
-
-        for (std::size_t j = 0; j < particles_.size(); ++j) {
-            if (i == j) {
-                continue;
-            }
-
-            const Particle& other = particles_[j];
-            const double dx = wrapped_delta(other.x - particle.x, width);
-            const double dy = wrapped_delta(other.y - particle.y, height);
-            const double distance_sq = dx * dx + dy * dy;
-
-            if (distance_sq <= 1.0e-12 || distance_sq >= interaction_radius_sq) {
-                continue;
-            }
-
-            const double distance = std::sqrt(distance_sq);
-            const double strength =
-                pair_strength(other, distance, affinity_[particle.species]);
-
-            const double scaled = force_scale * strength / distance;
-            force_x += dx * scaled;
-            force_y += dy * scaled;
-        }
-
-        const Particle updated = update_velocity(particle, force_x, force_y);
-        next_vx_[i] = updated.vx;
-        next_vy_[i] = updated.vy;
+        update_forces(i);
     }
 }
 
