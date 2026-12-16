@@ -43,10 +43,7 @@ int check_checksum(double result) {
     return 0;
 }
 
-int main() {
-    particle_life::Simulation first(128, 42);
-    particle_life::Simulation second(128, 42);
-
+int run_determinism_checks(particle_life::Simulation& first, particle_life::Simulation& second) {
     for (int step = 0; step < 20; ++step) {
         first.step();
         second.step();
@@ -71,4 +68,10 @@ int main() {
     std::cout.precision(17);
     std::cout << "deterministic checksum: " << result << '\n';
     return 0;
+}
+
+int main() {
+    particle_life::Simulation first(128, 42);
+    particle_life::Simulation second(128, 42);
+    return run_determinism_checks(first, second);
 }
