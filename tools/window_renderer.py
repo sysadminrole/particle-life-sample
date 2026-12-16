@@ -62,6 +62,11 @@ class WindowRenderer:
         self.root.configure(bg="#080b16")
         self.root.protocol("WM_DELETE_WINDOW", self.close)
 
+        self._build_canvas(width, height)
+        self._build_status()
+        self._build_items()
+
+    def _build_canvas(self, width, height):
         self.canvas = tk.Canvas(
             self.root,
             width=width,
@@ -71,6 +76,7 @@ class WindowRenderer:
         )
         self.canvas.pack()
 
+    def _build_status(self):
         self.status = tk.Label(
             self.root,
             text="Preparing the particles...",
@@ -82,6 +88,7 @@ class WindowRenderer:
         )
         self.status.pack(fill="x")
 
+    def _build_items(self):
         self.radius = 2.4
         self.items = [
             self.canvas.create_oval(
