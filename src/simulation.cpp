@@ -107,17 +107,18 @@ void Simulation::add_pair_force(std::size_t i, std::size_t j, double& force_x, d
     }
 
     const double distance = std::sqrt(distance_sq);
-    double strength;
-    if (distance < repulsion_radius) {
-        strength = distance / repulsion_radius - 1.0;
-    } else {
-        const double envelope = 1.0 - std::abs(2.0 * distance / interaction_radius - 1.0);
-        strength = affinity_[particle.species][other.species] * envelope;
-    }
-
-    const double scaled = force_scale * strength / distance;
+    const double scaled = force_scale * pair_strength(particle, other, distance) / distance;
     force_x += dx * scaled;
     force_y += dy * scaled;
+}
+
+double Simulation::pair_strength(const Particle& particle, const Particle& other,
+                                 double distance) const {
+    if (distance < repulsion_radius) {
+        return distance / repulsion_radius - 1.0;
+    }
+    const double envelope = 1.0 - std::abs(2.0 * distance / interaction_radius - 1.0);
+    return affinity_[particle.species][other.species] * envelope;
 }
 
 void Simulation::clamp_speed(double& vx, double& vy) {
